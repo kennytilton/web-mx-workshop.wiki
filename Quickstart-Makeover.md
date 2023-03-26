@@ -7,3 +7,16 @@ Two huge goals to get the source mess under control:
 2. just break out code into functions. Note that in some cases this will be HTML chunks, and in others individual cell formulas.
 
 We will commit as we go, with verbose comments explaining what was done, and tag those commits daily or so, at meaningful milestones.
+
+## The Result: tag qs-cleanup-with-css-inlined
+Commit range: b974cc3 to c8c12b0
+
+### Changes made:
+* Break out the router starter as separate function 'qs-router-starter', and
+* ... break out the app-wide key handler (for lesson navigation) as `qs-keydown-handler`.
+* Move most CSS into functions in core/style.cljs.
+* DRY a reusable 'text-block' component for sequences of text paragraphs.
+* Break out the toolbar and right-side entire lesson display into componentsin a new core.widget NS.
+* Move the glossary display logic into the core.glossary NS.
+* Move the global lessons array hardcode into the lessons NS.
+
