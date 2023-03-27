@@ -41,6 +41,29 @@ Ideally we would open a new browser tab and workout communication between the tw
 
 So we will cheat and modify `index.html` to have a second "inspector" placeholder DIV alongside the "app" DIV, and when the "open inspector" gesture is received, populate the "inspector" DIV with structure mirroring the "app" structure, but with little inspector widgets.
 
-This, btw, will give w/mx noobs a feel for how w/mx code initially connects with the DOM.
+This, btw, will give w/mx noobs a feel for how w/mx code initially connects with the DOM. Speaking of which:
+
+```
+(defn main [mx-builder]
+  (let [app (gdom/getElement "app")
+        app-matrix (mx-builder)
+        app-dom (tag-dom-create app-matrix)]
+    (reset! matrix app-matrix)
+    (set! (.-innerHTML app) nil)
+    (gdom/appendChild app app-dom)
+
+    (when-let [router-starter (mget? app-matrix :router-starter)]
+      (router-starter))))
+
+(main #(quick-start "Web/MX&trade;<br>Quick Start"
+         (lesson/qs-lessons)))
+```
+The above `main` function gets kicked off by the top-level form below it, on page load.
+
+We just need to write a `wmx-inspector` function to generate the initial DOM for the inspector, then emulate the code above to get the inspector loaded.
+
+_more soon_
+
+
 #### Results
 RSN
