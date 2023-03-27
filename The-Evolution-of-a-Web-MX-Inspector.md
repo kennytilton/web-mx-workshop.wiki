@@ -32,3 +32,15 @@ Ergo, two main goals to get the source mess under control:
 * Move the glossary display logic into the core.glossary NS.
 * Move the global lessons array hardcode into the lessons NS.
 
+### Tag One: hello-inspector
+Now we start on the inspector proper.
+#### Objective
+Our first goal is to just have some user gesture pop open a new DIV right alongside the QS app, and display as much of the QS structure as possible in a day's effort. 
+
+Ideally we would open a new browser tab and workout communication between the two, but that will take some head-scratching, and again we want to dig into w/mx leaning more than we want to get sophisticated with browser tech.
+
+So we will cheat and modify `index.html` to have a second "inspector" placeholder DIV alongside the "app" DIV, and when the "open inspector" gesture is received, populate the "inspector" DIV with structure mirroring the "app" structure, but with little inspector widgets.
+
+This, btw, will give w/mx noobs a feel for how w/mx code initially connects with the DOM.
+#### Results
+RSN
