@@ -62,7 +62,42 @@ The above `main` function gets kicked off by the top-level form below it, on pag
 
 We just need to write a `wmx-inspector` function to generate the initial DOM for the inspector, then emulate the code above to get the inspector loaded.
 
-_more soon_
+_Step #1_ Trap option-cmd-x
+First extend the raw `index.html`:
+```
+<body>
+<div id="root"
+     style="display:flex;flex-direction:row">
+    <div id="app"></div>
+    <div id="inspector"></div>
+</div>
+<script src="../cljs-out/qs-main.js"></script>
+</body>
+```
+...then add this to the QS window event handler.
+```
+(let [key-evt (wmx/jso-select-keys evt
+                                           [:type :keyCode :metaKey :altKey :shiftKey :ctrlKey])]
+                             ;; step #1: parse and recognize option-cmd-X keychord
+                             (case key-evt
+                               {:type "keydown" :keyCode 88
+                                :metaKey true :altKey true
+                                :shiftKey false :ctrlKey false}
+                               (i/inspector-install)
+                               (do #_ (prn :unknown-key-evt!!! key-evt)))
+                             nil)
+```
+_Step #2_ Find the new "inspector" tag and modify
+First just see if we can get a dummy `span` installed in the right place.
+```
+(defn inspector-install []
+  (let [app (gdom/getElement "inspector")]
+    (set! (.-innerHTML app) nil)
+    (gdom/appendChild app
+      (tag-dom-create
+        (span "Your inspector here!"))))
+```
+_Step #3_
 
 
 #### Results
