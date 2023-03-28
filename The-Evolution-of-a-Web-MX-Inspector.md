@@ -77,15 +77,15 @@ First extend the raw `index.html`:
 ...then add this to the QS window event handler.
 ```
 (let [key-evt (wmx/jso-select-keys evt
-                                           [:type :keyCode :metaKey :altKey :shiftKey :ctrlKey])]
-                             ;; step #1: parse and recognize option-cmd-X keychord
-                             (case key-evt
-                               {:type "keydown" :keyCode 88
-                                :metaKey true :altKey true
-                                :shiftKey false :ctrlKey false}
-                               (i/inspector-install)
-                               (do #_ (prn :unknown-key-evt!!! key-evt)))
-                             nil)
+                [:type :keyCode :metaKey :altKey :shiftKey :ctrlKey])]
+  ;; step #1: parse and recognize option-cmd-X keychord
+  (case key-evt
+    {:type "keydown" :keyCode 88
+     :metaKey true :altKey true
+     :shiftKey false :ctrlKey false}
+    (i/inspector-install)
+    (do #_ (prn :unknown-key-evt!!! key-evt)))
+  nil)
 ```
 _Step #2_ Find the new "inspector" tag and modify
 First just see if we can get a dummy `span` installed in the right place.
