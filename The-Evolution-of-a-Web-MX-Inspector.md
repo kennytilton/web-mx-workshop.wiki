@@ -161,12 +161,36 @@ By the way, this is a good example of something where a separate store is overki
 
 Rookie mistake: forgot to make `expanded?` an input cell!
 ```
-"mxerr> MXAPI_ILLEGAL_MUTATE_NONCELL> invalid mswap!/mset!/md-reset! to the property ':expanded?', which is not mediated by any cell.
+mxerr> MXAPI_ILLEGAL_MUTATE_NONCELL> invalid mswap!/mset!/md-reset! to the property ':expanded?', which is not mediated by any cell.
 ...> if such post-make mutation is in fact required, wrap the initial argument to model.core/make in 'cI'. eg: (make... :answer (cI 42)).
 ...> look for MXAPI_ILLEGAL_MUTATE_NONCELL in the Errors documentation for  more details.
 ...> FYI: intended new value is [true]; initial value was [false].
 ...> FYI: instance is of type :web-mx.base/tag.
 ...> FYI: full instance is {:attr-keys (:id :onclick :style), :parent #object[cljs.core.Atom {:val {:parent nil, :tag "div", :id "div-332", :attr-keys #, :kids #, :name :mxi, :target #object[cljs.core.Atom #]}}], :expanded? false, :name :md-view, :onclick #object[Function], :style nil, :kids (#object[cljs.core.Atom {:val #}] #object[cljs.core.Atom {:val #}]), :id "div-334", :tag "div", :md #object[cljs.core.Atom {:val {:attr-keys #, :selected-lesson #, :parent nil, :name :quick-start, :keydowner #object[Function], :route :intro, :style #, :kids #, :id "div-226", :lessons #, :tag "div", :router-starter #object[Function], :show-glossary? false}}]}
 ...> FYI: instance meta is {:tiltontec.cell.base/state :awake, :mx-sid 733, :mx-type :web-mx.base/tag, :on-quiesce nil, :cz {:kids nil, :style nil}, :cells-flushed ([:kids :val # :pulse 293] [:style :val nil :pulse 293]), :dom-x #object[HTMLDivElement [object HTMLDivElement]]}
-."
 ```
+#### Result
+Pretty simple once I remembered how browser events work:
+```
+(div
+  {:onclick (cF (fn [e]
+                  (let [ck (evt-md e)]
+                    (.stopPropagation e)
+                    (mswap! me :expanded? not))))
+   :style (cF (when (mget me :expanded?)
+                ;; just showin' off
+                {:color :red}))}
+  {:name      :md-view
+   :md        md
+   :expanded? (cI false)}
+  (span {:style {:user-select :none}}
+    (mget? md :name
+      (mget? md :tag "noname")))
+  (div {:style {:padding-left "1em"}} {}
+    ;; careful! "me" is this DIV, we want its parent. And rather than hard code
+    ;; that relationship by saying "(mpar me)", we go flexible with an "fasc" search ascendants.
+    (when (mget (fasc :md-view me) :expanded?)
+      ;; so we make one child for this local DIV for every chikd of the "md" being inspected.
+      (mapv #(mxi-md-view %) (mget? md :kids)))))
+```
+Next we will shift to optionally showing _properties_ of a model, using an option key command modifier to indicate that. And our `expanded?` will become `show-kids?` and this new property will be `show-props?`.
