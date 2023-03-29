@@ -156,3 +156,17 @@ Here is how we tackle sth like this:
 * we modify the `kids`, or last, form to create kids only if `expanded?` is true.
 
 By the way, this is a good example of something where a separate store is overkill and tricky. We have a state dependency that matters only to the widget, and is controlled ony by the widget. A global store does not offer value, and now we must work to differentiate multiple `expanded?` nodes. 
+
+#### Progress
+
+Rookie mistake: forgot to make `expanded?` an input cell!
+```
+"mxerr> MXAPI_ILLEGAL_MUTATE_NONCELL> invalid mswap!/mset!/md-reset! to the property ':expanded?', which is not mediated by any cell.
+...> if such post-make mutation is in fact required, wrap the initial argument to model.core/make in 'cI'. eg: (make... :answer (cI 42)).
+...> look for MXAPI_ILLEGAL_MUTATE_NONCELL in the Errors documentation for  more details.
+...> FYI: intended new value is [true]; initial value was [false].
+...> FYI: instance is of type :web-mx.base/tag.
+...> FYI: full instance is {:attr-keys (:id :onclick :style), :parent #object[cljs.core.Atom {:val {:parent nil, :tag "div", :id "div-332", :attr-keys #, :kids #, :name :mxi, :target #object[cljs.core.Atom #]}}], :expanded? false, :name :md-view, :onclick #object[Function], :style nil, :kids (#object[cljs.core.Atom {:val #}] #object[cljs.core.Atom {:val #}]), :id "div-334", :tag "div", :md #object[cljs.core.Atom {:val {:attr-keys #, :selected-lesson #, :parent nil, :name :quick-start, :keydowner #object[Function], :route :intro, :style #, :kids #, :id "div-226", :lessons #, :tag "div", :router-starter #object[Function], :show-glossary? false}}]}
+...> FYI: instance meta is {:tiltontec.cell.base/state :awake, :mx-sid 733, :mx-type :web-mx.base/tag, :on-quiesce nil, :cz {:kids nil, :style nil}, :cells-flushed ([:kids :val # :pulse 293] [:style :val nil :pulse 293]), :dom-x #object[HTMLDivElement [object HTMLDivElement]]}
+."
+```
