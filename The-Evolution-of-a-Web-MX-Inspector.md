@@ -145,3 +145,14 @@ Run the app, make the window twice as wide as the content shown, then hit the ke
     div
 ```
 Click the _[x]_ to clear the inspector.
+
+### Tag: tree-expand-collapse
+With this tag we begin a new policy of smaller commits, each (most?) demonstrating how to solve some typical U/X task. Our first will be a classic, expanding/collapsing the elements of a tree.
+
+#### Plan
+Here is how we tackle sth like this:
+* Since this is a user action, we will need an input cell, perhaps named `expanded?`. We will default to `false` for obvious reasons. Eventually we may add a feature to open the first N levels;
+* next we need an `onclick` handler to toggle `expanded?`; and
+* we modify the `kids`, or last, form to create kids only if `expanded?` is true.
+
+By the way, this is a good example of something where a separate store is overkill and tricky. We have a state dependency that matters only to the widget, and is controlled ony by the widget. A global store does not offer value, and now we must work to differentiate multiple `expanded?` nodes. 
