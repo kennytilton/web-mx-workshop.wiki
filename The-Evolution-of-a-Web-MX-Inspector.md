@@ -194,3 +194,22 @@ Pretty simple once I remembered how browser events work:
       (mapv #(mxi-md-view %) (mget? md :kids)))))
 ```
 Next we will shift to optionally showing _properties_ of a model, using an option key command modifier to indicate that. And our `expanded?` will become `show-kids?` and this new property will be `show-props?`.
+### Tag: model-show-properties
+This feature will let us drill down into the _properties_ of a model, and involve a slightly different gesture: option-clicking. 
+
+Here is a list of expected properties, first for an input cell, then a formulaic cell.
+```
+(def +valid-input-options+
+  #{:watch :prop :ephemeral? :unchanged-if
+    :value :input? :debug :on-quiesce})
+
+(def +valid-formula-options+
+  #{:watch :prop :input? :lazy :optimize :ephemeral? :unchanged-if
+    :model :synaptic? :synapse-id
+    :code :value :rule :async? :and-then :debug :on-quiesce})
+```
+We may also show properties supporting cells internals, such as the cell "state" and several "pulses" tracked per cell. 
+
+Pulse? MX data integrity works off a monotonically increasing `*datapulse*` integer. Prolly not worth seeing, but we're just having fun so far with the inspector.
+
+_more soon_
