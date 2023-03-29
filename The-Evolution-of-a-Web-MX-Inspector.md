@@ -23,7 +23,7 @@ Ergo, two main goals to get the source mess under control:
 1. move in-line CSS literals into CLJS functions, in part to get them out of the way, but also to start a conversation about separate CSS not necessarily being effective. For one, that totally breaks the co-location win. For another, Web/MX supports dynamic `:style` formulas, which cannot live in .css files, so CSS will end up partly in formulas and partly in CSS files, combined by HTML `class` attributes. CLJS functional composition is more powerful and predictable than CSS class manipulation, so unless we are doing CSS animations, we will stay away from class-based CSS authoring. Over time. We have some classes now and can leave them until we really dive into CLJS->CSS; and
 2. just break out code into functions. Note that in some cases this will be HTML chunks, and in others individual cell formulas.
 
-### Changes made
+#### Changes made
 * Break out the router starter as separate function 'qs-router-starter', and
 * ... break out the app-wide key handler (for lesson navigation) as `qs-keydown-handler`.
 * Move most CSS into functions in core/style.cljs.
@@ -98,7 +98,50 @@ First just see if we can get a dummy `span` installed in the right place.
         (span "Your inspector here!"))))
 ```
 _Step #3_
+Knock together a primitive inspector hard-coded to display the MX under the "app" DIV just three levels deep, with just a spab showing the MX :name, or :tag if unnamed.
+```
+(defn mxi-md-view [md depth]
+  (when (pos? depth)
+    (cond
+      (string? md) (span md)
+      (md-ref? md) (do
+                     (div {}
+                       {:md md}
+                       (span (mget? md :name
+                               (mget? md :tag "noname")))
+                       ;; ^^^ no tag should not occur, wmx builds that in
+                       (div {:style {:padding-left "1em"}} {}
+                         (mapv #(mxi-md-view % (dec depth)) (mget? md :kids)))))
+      :else (span "not string or md"))))
 
+(defn inspector-toolbar []
+  (div {:style {:justify-content :space-between
+                :margin "2em"
+                :gap "1em"
+                :display :flex}}
+    (span "inspector toolbar")
+    (span {:onclick (fn [evt]
+                      ; todo break this out as inspector-uninstall then make keychord a toggle
+                      (let [mxi (fasc :mxi (evt-md evt))
+                            dom (gdom/getElement "inspector")]
+                        (md-quiesce mxi)
+                        (set! (.-innerHTML dom) nil)))}
+      ;; todo find a nice "close" icon?
+      "[X]")))
+```
 
 #### Results
-RSN
+Run the app, make the window twice as wide as the content shown, then hit the key chord _option-cmd-x_. We should see:
+```
+    inspector toolbar   [X]
+
+:quick-start
+  div
+    span
+    i
+    span
+    div
+  div
+    div
+```
+Click the _[x]_ to clear the inspector.
