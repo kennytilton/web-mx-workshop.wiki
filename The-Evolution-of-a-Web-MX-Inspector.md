@@ -212,4 +212,48 @@ We may also show properties supporting cells internals, such as the cell "state"
 
 Pulse? MX data integrity works off a monotonically increasing `*datapulse*` integer. Prolly not worth seeing, but we're just having fun so far with the inspector.
 
-_more soon_
+#### Plan
+1. Change `expanded?` to `show-kids?`;
+2. add a `show-props?` custom property, initialized to `(cIn false)`;
+3. include a new DIV for properties, above the DIV we have for kids;
+4. populate the props DIV with one row for non-internals model properties;
+5. show the prop name and value for each property; and
+6. maybe show the code for formulaic cells, just to show off.
+
+#### Progress
+First we made iterative development easier by starting with the inspector visible.
+
+Then we executed the plan, as is, and spent a little time on CSS to make it presentable.
+
+Here is the code to display a property-value pair:
+```
+(defn mxi-md-prop-view [md prop-key]
+  (div {:style {:display        :flex
+                :flex-direction :row
+                :align-items    :center
+                :padding        "6px"}}
+    ; prop name as label:
+    (span {:style (assoc {:min-width "8em"}
+                    :background (when-let [pv (prop-key (:cz (meta md)))]
+                                  (case (mx-type pv)
+                                    :tiltontec.cell.base/c-formula :aqua
+                                    :tiltontec.cell.base/cell :lime
+                                    nil)))
+           :title (when-let [pv (prop-key (:cz (meta md)))]
+                    ;; we cannot show code for cI input cells because
+                    ;; cI is a function and thus evaluates the value parameter
+                    (case (mx-type pv)
+                      :tiltontec.cell.base/c-formula
+                      (with-out-str
+                        (binding [*print-level* false]
+                          (pp/pprint (first (:code @pv)))))
+                      nil))}
+      prop-key)
+    ; prop value:
+    (span {:style {:background :white
+                   :padding    "0.5em"}
+           :title (str (prop-key @md))}
+      (subs (str (prop-key @md)) 0 40))))
+```
+The tag, as planned: https://github.com/kennytilton/web-mx-workshop/releases/tag/model-show-properties
+
