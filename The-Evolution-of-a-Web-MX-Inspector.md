@@ -257,3 +257,31 @@ Here is the code to display a property-value pair:
 ```
 The tag, as planned: https://github.com/kennytilton/web-mx-workshop/releases/tag/model-show-properties
 
+### Tag: retarget-refactor
+This next exercise covers a classic development use case. So far we can open an inspector on the full app matrix, which is fine, but once we start playing with it we realize it would be nice to focus on one sub-component, just to keep our viewer uncluttered. (And once we conceive this, we can imagine a viewer with multiple tabs, each focused on a different node. Or maybe "back" and "forward" options. But we have a problem: the inspector at first just focused on the root node, fetched from a global `matrix` atom:
+```
+(defn inspector-mx [mx]
+  (div {:style {:background :linen}}
+    {:name   :mxi
+     :target mx} ;; <====== not wrapped by a cell, so cannot be changed. (Runtime exception thrown if we try.)
+    (inspector-toolbar)
+    (ul
+      (li (i "click to show/hide children"))
+      (li (i "option click to show/hide properties")))
+    (div {:style {:padding "0 12px 12px 12px"}}
+      (mxi-md-view mx)))) ;; <======= closes over function parameter
+```
+As we see above, the inspector builder takes the `mx` parameter and builds a DIV with that value as a custom `:target` value, not wrapped by a Cell. If we want to re-target the inspector, we cannot, because at run time MX enforces a rule that mutated values must be wrapped in an input cell, so it knows to track any readers. Failing that, an exception is thrown if we try to `mset!/mswap!` the property.
+
+A second problem: in the last line of code we see the `mx-md-view` closing over the `mx` parameter to `inspector-mx`. Even after we arrange for changes to the `:target` property, the `mxi-md-view` function will not know.
+#### The Plan
+Our plan is a typical MX refactoring:
+1. use an input cell for the target: `:target (cI mx)`;
+2. have `mxi-md-view` internal formulas get the target from `(:target (fasc :mxi me))` if they need it, meaning we eliminate the `mx` parameter. This is an example of how letting properties find their own data means we do not end up with brittle parameter lists to adjust; and
+3. add a `dblclick` handler on inspector node views that `mset!`s the inspector `:target`.
+
+
+
+3.
+
+
