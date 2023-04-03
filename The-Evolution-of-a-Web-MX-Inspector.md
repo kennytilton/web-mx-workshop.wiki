@@ -258,8 +258,24 @@ Here is the code to display a property-value pair:
 The tag, as planned: https://github.com/kennytilton/web-mx-workshop/releases/tag/model-show-properties
 
 ### Tag: retarget-refactor
-This next exercise covers a classic development use case. So far we can open an inspector on the full app matrix, which is fine, but once we start playing with it we realize it would be nice to focus on one sub-component, just to keep our viewer uncluttered. (And once we conceive this, we can imagine a viewer with multiple tabs, each focused on a different node. Or maybe "back" and "forward" options. But we have a problem: the inspector at first just focused on the root node, fetched from a global `matrix` atom:
+This next exercise covers a classic development use case. So far we can open an inspector on the full app matrix, which is fine, but once we start playing with it we realize it would be nice to focus on one sub-component, just to keep our viewer uncluttered. (And once we conceive this, we can imagine a viewer with multiple tabs, each focused on a different node. Or maybe "back" and "forward" options. But we have a problem: the inspector as originally implemented just focused on the root node, fetched from a global `matrix` atom:
 ```
+(defn main [mx-builder & [and-then]]
+  (let [app (gdom/getElement "app")
+        app-matrix (mx-builder)
+        app-dom (tag-dom-create app-matrix)]
+    (reset! matrix app-matrix) ;; <===== stash MX app root proxy
+    (set! (.-innerHTML app) nil)
+    (gdom/appendChild app app-dom)
+    ...snip...
+
+(defn inspector-install []
+  (let [ins (gdom/getElement "inspector")]
+    (set! (.-innerHTML ins) nil)
+    (gdom/appendChild ins
+      (tag-dom-create
+        (inspector-mx @matrix))))) ;; <====== launch inspector from global atom
+
 (defn inspector-mx [mx]
   (div {:style {:background :linen}}
     {:name   :mxi
@@ -271,17 +287,58 @@ This next exercise covers a classic development use case. So far we can open an 
     (div {:style {:padding "0 12px 12px 12px"}}
       (mxi-md-view mx)))) ;; <======= closes over function parameter
 ```
-As we see above, the inspector builder takes the `mx` parameter and builds a DIV with that value as a custom `:target` value, not wrapped by a Cell. If we want to re-target the inspector, we cannot, because at run time MX enforces a rule that mutated values must be wrapped in an input cell, so it knows to track any readers. Failing that, an exception is thrown if we try to `mset!/mswap!` the property.
+It is fine capturing the root MX proxy in an atom, but it is also optional, because MX formulas work over internal wiring, if you will.
 
-A second problem: in the last line of code we see the `mx-md-view` closing over the `mx` parameter to `inspector-mx`. Even after we arrange for changes to the `:target` property, the `mxi-md-view` function will not know.
+The problem, as we see above, is that the inspector builder takes the `mx` parameter and builds a DIV with that value as a custom `:target` value, not wrapped by a Cell. If we want to re-target the inspector, we cannot, because at run time MX enforces a rule that mutated values must be wrapped in an input cell, so MX knows to track any readers. Failing that, an exception is thrown if we try to `mset!/mswap!` the property.
+
+Why the rule? MX gains a significant optimization from not tracking which formulas read properties it sees will never change, and we think a more programmer-friendly default for properties is "will never change", since that is true of most properties.
+
+A second problem: in the last line of code we see the `mx-md-view` closing over the `mx` parameter to `inspector-mx`. Even after we arrange for changes to the `:target` property, the `mxi-md-view` function will not learn of those changes and not update.
+
 #### The Plan
 Our plan is a typical MX refactoring:
 1. use an input cell for the target: `:target (cI mx)`;
 2. have `mxi-md-view` internal formulas get the target from `(:target (fasc :mxi me))` if they need it, meaning we eliminate the `mx` parameter. This is an example of how letting properties find their own data means we do not end up with brittle parameter lists to adjust; and
 3. add a `dblclick` handler on inspector node views that `mset!`s the inspector `:target`.
 
+#### Progress
+Steps #1 and #2:
+```
+(defn inspector-mx [mx]
+  (div {:style {:background :linen}}
+    {:name   :mxi
+     :target (cI mx)} ;; <===== input cell
+    (inspector-toolbar)
+    (ul
+      (li (i "click to show/hide children"))
+      (li (i "option click to show/hide properties")))
+    (div {:style {:padding "0 12px 12px 12px"}}
+      (mxi-md-view (mget (fasc :mxi me) :target))))) ;; <===== use `mget` to establish dependency and re-run on changes
+```
+Steo #3:
+Now we can simply have any event handler change the target in two steps:
+1. find the main inspector component, named `:mxi`; and
+2. change the target to the model being inspected by the DIV owning the handler.
+```
+(defn mxi-md-view-rich [md]
+  (div
+    {:onclick (mxi-md-view-on-click md)
+     :ondblclick (fn [e]
+                   (.stopPropagation e)
+                   (let [me (evt-md e)]
+                     (mset! (fasc :mxi me) :target md)))}
+   ...snip...
+```
 
+Note that the one trick here is not confusing the model with its inspector. When coding the reflective inspector, we have to keep this in mind, because the inspector itself is another model. (And, yes, with a small effort we could have the inspector inspect itself. Fun, but left as an exercise.)
 
-3.
+#### The result
+Hot reloading may not work here, so:
+1. `git checkout retarget-refactor`;
+2. reload the page;
+3. in the inspector, click `div::quickstart:2` to see its two children; and
+4. double-click one of them and confirm it is now the inspector target.
 
+Next up, we will implement re-targeting from the running app as a shortcut to jump the inspector directly to any visible widget.
 
+Micro-tag `retarget-refactor`.
