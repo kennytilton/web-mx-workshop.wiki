@@ -341,4 +341,16 @@ Hot reloading may not work here, so:
 
 Next up, we will implement re-targeting from the running app as a shortcut to jump the inspector directly to any visible widget.
 
-Micro-tag `retarget-refactor`.
+### Microtag: inspect-widget
+_Problem:_ As implemented, the MX inspector starts by inspecting the whole app, by focusing on the root proxy model. It can be a nuisance to navigate then to some deeply selected node. 
+_Quick fix:_ We will concoct an oddball click that will focus the inspector on the clicked widget.
+
+Note that this an awkward solution, which we include only for didactic reasons, as with many aspects of this inspector tool. It assumes the inspector has already been opened, and it would shadow, or be shadowed by, the app trying to use the same modified click.
+
+#### The Plan
+The steps:
+1. Have the inspector register an option-cmd-click handler on the window;
+2. have the handler identify the MX proxy managing the clicked DOM;
+3. navigate to the inspector root proxy `:mxi`; and
+4. `mset!` the :mxi  `:target` to the MX proxy origin of the click event.
+
